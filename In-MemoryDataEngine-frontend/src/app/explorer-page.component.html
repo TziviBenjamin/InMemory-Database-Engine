@@ -1,0 +1,174 @@
+<div class="page">
+  <div class="toast toast-success" *ngIf="message && !message.includes('Error')">{{ message }}</div>
+  <div class="toast toast-error" *ngIf="message && message.includes('Error')">{{ message }}</div>
+
+  <div *ngIf="!selectedTable" class="explorer-empty">
+    <p>No table selected. Go to <a routerLink="/tables">Tables</a> and click a table.</p>
+  </div>
+
+  <div *ngIf="selectedTable" class="explorer-grid">
+
+    <!-- Data Panel -->
+    <section class="card data-card">
+      <div class="card-header">
+        <h2>{{ selectedTable.name }}</h2>
+        <span class="badge">{{ selectedTable.rows?.length || 0 }} rows</span>
+      </div>
+      <div class="table-scroll">
+        <table class="data-table" *ngIf="selectedTable.rows?.length > 0">
+          <thead>
+            <tr><th *ngFor="let col of selectedTable.schema">{{ col.name }}</th></tr>
+          </thead>
+          <tbody>
+            <tr *ngFor="let row of selectedTable.rows">
+              <td *ngFor="let col of selectedTable.schema">{{ row[col.name] }}</td>
+            </tr>
+          </tbody>
+        </table>
+        <div *ngIf="!selectedTable.rows?.length" class="empty-state">No data in table</div>
+      </div>
+      <div class="schema-block">
+        <div class="schema-title">Schema</div>
+        <div class="schema-chips">
+          <span *ngFor="let col of selectedTable.schema" class="schema-chip">
+            {{ col.name }} <em>{{ col.dataType }}</em>
+          </span>
+        </div>
+      </div>
+    </section>
+
+    <!-- Operations -->
+    <div class="ops-panel">
+
+      <!-- Insert -->
+      <section class="card op-card">
+        <div class="card-header"><h3>Insert Row</h3></div>
+        <div class="form-row">
+          <div *ngFor="let col of selectedTable.schema" class="form-group">
+            <label>{{ col.name }}</label>
+            <input [(ngModel)]="newRow[col.name]" [type]="col.dataType === 'Integer' ? 'number' : 'text'" class="input">
+          </div>
+        </div>
+        <button (click)="insertRow()" class="btn btn-success">Insert</button>
+      </section>
+
+      <!-- Query -->
+      <section class="card op-card">
+        <div class="card-header"><h3>Query Rows</h3></div>
+        <div class="form-group">
+          <label>Query Type</label>
+          <select [(ngModel)]="queryType" class="input select">
+            <option value="Simple">Simple</option>
+            <option value="And">AND</option>
+            <option value="Or">OR</option>
+          </select>
+        </div>
+        <div *ngIf="queryType === 'Simple'" class="form-row">
+          <div class="form-group">
+            <label>Column</label>
+            <select [(ngModel)]="queryCondition.columnName" class="input select">
+              <option *ngFor="let col of selectedTable.schema" [value]="col.name">{{ col.name }}</option>
+            </select>
+          </div>
+          <div class="form-group">
+            <label>Operator</label>
+            <select [(ngModel)]="queryCondition.operator" class="input select">
+              <option value="Equal">Equal</option>
+              <option value="GreaterThan">Greater Than</option>
+              <option value="LessThan">Less Than</option>
+            </select>
+          </div>
+          <div class="form-group">
+            <label>Value</label>
+            <input [(ngModel)]="queryCondition.value" class="input">
+          </div>
+        </div>
+        <div *ngIf="queryType !== 'Simple'">
+          <div *ngFor="let cond of conditions; let i = index" class="condition-row">
+            <div class="form-row">
+              <div class="form-group">
+                <label>Column</label>
+                <select [(ngModel)]="cond.columnName" class="input select">
+                  <option *ngFor="let col of selectedTable.schema" [value]="col.name">{{ col.name }}</option>
+                </select>
+              </div>
+              <div class="form-group">
+                <label>Operator</label>
+                <select [(ngModel)]="cond.operator" class="input select">
+                  <option value="Equal">Equal</option>
+                  <option value="GreaterThan">Greater Than</option>
+                  <option value="LessThan">Less Than</option>
+                </select>
+              </div>
+              <div class="form-group">
+                <label>Value</label>
+                <input [(ngModel)]="cond.value" class="input">
+              </div>
+              <button (click)="removeCondition(i)" class="btn btn-icon btn-danger-ghost" *ngIf="conditions.length > 1">✕</button>
+            </div>
+          </div>
+          <button (click)="addCondition()" class="btn btn-ghost btn-sm">+ Add Condition</button>
+        </div>
+        <div class="btn-row">
+          <button (click)="queryRows()" class="btn btn-primary">Query</button>
+          <button (click)="showAllRows()" class="btn btn-ghost">Show All</button>
+        </div>
+      </section>
+
+      <!-- Update -->
+      <section class="card op-card">
+        <div class="card-header"><h3>Update Rows</h3></div>
+        <div class="sub-label">Condition</div>
+        <div class="form-row">
+          <div class="form-group">
+            <label>Column</label>
+            <select [(ngModel)]="updateData.condition.columnName" class="input select">
+              <option *ngFor="let col of selectedTable.schema" [value]="col.name">{{ col.name }}</option>
+            </select>
+          </div>
+          <div class="form-group">
+            <label>Operator</label>
+            <select [(ngModel)]="updateData.condition.operator" class="input select">
+              <option value="Equal">Equal</option>
+              <option value="GreaterThan">Greater Than</option>
+              <option value="LessThan">Less Than</option>
+            </select>
+          </div>
+          <div class="form-group">
+            <label>Value</label>
+            <input [(ngModel)]="updateData.condition.value" class="input">
+          </div>
+        </div>
+        <div class="sub-label">Set</div>
+        <div class="form-row">
+          <div class="form-group">
+            <label>Column</label>
+            <select [(ngModel)]="updateData.columnName" class="input select">
+              <option *ngFor="let col of selectedTable.schema" [value]="col.name">{{ col.name }}</option>
+            </select>
+          </div>
+          <div class="form-group">
+            <label>New Value</label>
+            <input [(ngModel)]="updateData.newValue" class="input">
+          </div>
+        </div>
+        <button (click)="updateRows()" class="btn btn-warning">Update</button>
+      </section>
+
+      <!-- Delete & Clone -->
+      <div class="card-row">
+        <section class="card op-card op-small">
+          <div class="card-header"><h3>Delete Rows</h3></div>
+          <p class="hint">Uses the Query condition above</p>
+          <button (click)="deleteRows()" class="btn btn-danger">Delete Matching</button>
+        </section>
+        <section class="card op-card op-small">
+          <div class="card-header"><h3>Clone Table</h3></div>
+          <p class="hint">Creates a full copy of this table</p>
+          <button (click)="cloneTable()" class="btn btn-primary">Clone</button>
+        </section>
+      </div>
+
+    </div>
+  </div>
+</div>

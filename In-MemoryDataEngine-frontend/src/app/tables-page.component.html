@@ -1,0 +1,46 @@
+<div class="page">
+  <div class="toast toast-success" *ngIf="message && !message.includes('Error')">{{ message }}</div>
+  <div class="toast toast-error" *ngIf="message && message.includes('Error')">{{ message }}</div>
+
+  <div class="page-grid">
+    <!-- Tables List -->
+    <section class="card">
+      <div class="card-header">
+        <h2>All Tables</h2>
+        <button (click)="loadTables()" class="btn btn-ghost btn-sm">↻ Refresh</button>
+      </div>
+      <div class="tables-grid">
+        <div *ngFor="let table of tables" class="table-chip">
+          <span class="chip-name" (click)="selectTable(table)">{{ table }}</span>
+          <button (click)="deleteTable(table)" class="chip-delete" title="Delete">✕</button>
+        </div>
+        <div *ngIf="tables.length === 0" class="empty-state">No tables yet. Create one →</div>
+      </div>
+    </section>
+
+    <!-- Create Table -->
+    <section class="card">
+      <div class="card-header"><h2>Create New Table</h2></div>
+      <div class="form-group">
+        <label>Table Name</label>
+        <input [(ngModel)]="newTable.name" placeholder="e.g. users" class="input">
+      </div>
+      <div class="columns-builder">
+        <div class="columns-header">
+          <span>Columns</span>
+          <button (click)="addColumn()" class="btn btn-ghost btn-sm">+ Add Column</button>
+        </div>
+        <div *ngFor="let col of newTable.columns; let i = index" class="column-row">
+          <input [(ngModel)]="col.name" placeholder="Column name" class="input">
+          <select [(ngModel)]="col.dataType" class="input select">
+            <option value="String">String</option>
+            <option value="Integer">Integer</option>
+            <option value="Boolean">Boolean</option>
+          </select>
+          <button (click)="removeColumn(i)" class="btn btn-icon btn-danger-ghost" *ngIf="newTable.columns.length > 1">✕</button>
+        </div>
+      </div>
+      <button (click)="createTable()" class="btn btn-primary" [disabled]="!newTable.name">Create Table</button>
+    </section>
+  </div>
+</div>

@@ -1,0 +1,6 @@
+@In_MemoryDataEngine_HostAddress = http://localhost:5277
+
+GET {{In_MemoryDataEngine_HostAddress}}/weatherforecast/
+Accept: application/json
+
+###
